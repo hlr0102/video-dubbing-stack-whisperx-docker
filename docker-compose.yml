@@ -1,0 +1,44 @@
+version: "3.9"
+services:
+  orchestrator:
+    build: ./services/orchestrator
+    env_file: .env
+    environment:
+      - ASR_URL=http://asr:9001
+      - DIAR_URL=http://diarizer:9005
+      - TRANS_URL=http://translator:9002
+      - TTS_URL=http://tts:9003
+      - MUX_URL=http://mux:9004
+      - OCR_URL=http://ocr:9006
+      - OUTPUT_BASE_URL=http://localhost:9000/files
+    ports: ["9000:9000"]
+    volumes: ["./data:/data"]
+    depends_on: [asr, translator, tts, mux, diarizer, ocr]
+  asr:
+    build: ./services/asr
+    env_file: .env
+    ports: ["9001:9001"]
+    volumes: ["./data:/data"]
+  diarizer:
+    build: ./services/diarizer
+    ports: ["9005:9005"]
+    volumes: ["./data:/data"]
+  translator:
+    build: ./services/translator
+    env_file: .env
+    ports: ["9002:9002"]
+    volumes: ["./data:/data"]
+  tts:
+    build: ./services/tts
+    env_file: .env
+    ports: ["9003:9003"]
+    volumes: ["./data:/data"]
+  mux:
+    build: ./services/mux
+    ports: ["9004:9004"]
+    volumes: ["./data:/data"]
+  ocr:
+    build: ./services/ocr
+    env_file: .env
+    ports: ["9006:9006"]
+    volumes: ["./data:/data"]

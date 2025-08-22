@@ -1,0 +1,23 @@
+version: "3.9"
+services:
+  asr_whisperx:
+    build: ./services/asr_whisperx
+    env_file: .env
+    environment:
+      - ASR_DEVICE=cpu
+      - ASR_MODEL_NAME=large-v3
+      - ASR_COMPUTE_TYPE=int8
+    volumes: ["./data:/data","whisperx_models:/models"]
+    ports: ["9011:9001"]
+    restart: unless-stopped
+
+  orchestrator:
+    environment:
+      - ASR_URL=http://asr_whisperx:9001
+    depends_on: [asr_whisperx, translator, tts, mux, diarizer, ocr]
+
+  asr:
+    profiles: ["disabled"]
+
+volumes:
+  whisperx_models:
